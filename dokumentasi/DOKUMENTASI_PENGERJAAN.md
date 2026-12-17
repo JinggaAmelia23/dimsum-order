@@ -193,3 +193,59 @@ Hasil build: `dimsum-order-app:1.0` (216 MB), `dimsum-order-web:1.0` (73.6 MB).
 
 1. **502 Bad Gateway sesaat setelah `docker compose restart app`.** Pada percobaan pertama, halaman diakses saat container app masih menjalankan migration di entrypoint, sehingga Nginx belum bisa meneruskan request ke PHP-FPM. Setelah menunggu status app kembali `healthy` (±25 detik), halaman normal (200). Ini perilaku wajar saat restart; healthcheck dipakai untuk mengetahui kapan aplikasi benar-benar siap.
 2. **Screenshot `docker compose up -d` pertama tertangkap sebelum selesai** karena inisialisasi MySQL pertama kali lama (±89 detik). Hasil akhir (semua healthy) didokumentasikan pada screenshot berikutnya dan pada pengujian recreate.
+
+## FASE 6: Deployment ke Azure Virtual Machine (17 Desember 2026)
+
+### Informasi VM
+
+| Item | Nilai |
+|------|-------|
+| Nama VM | jinggaameliaputri |
+| OS | Ubuntu 24.04.5 LTS |
+| IP publik | 70.153.139.134 |
+| User SSH | jingga (login dengan SSH key) |
+| NSG | jinggaameliaputri-nsg (port 22 dan 80 sudah diizinkan sebelumnya, tidak ada perubahan aturan) |
+
+### Langkah dan perintah
+
+```powershell
+# 1. Koneksi SSH dari laptop
+ssh jingga@70.153.139.134
+```
+
+```bash
+# 2. Cek Docker (ternyata sudah terpasang dari praktikum sebelumnya)
+docker --version            # Docker version 29.1.3
+docker compose version      # Docker Compose version 2.40.3
+
+# 3. Ambil source code dari GitHub
+git clone https://github.com/JinggaAmelia23/dimsum-order.git
+cd dimsum-order
+
+# 4. Environment production: password dan APP_KEY dibuat acak langsung di VM
+#    (openssl rand), file diberi izin 600 dan tidak pernah dikirim ke GitHub
+cp docker/env/app.env.example docker/env/app.env   # lalu isi APP_KEY, DB_PASSWORD, APP_URL
+cp docker/env/db.env.example  docker/env/db.env    # lalu isi MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD
+
+# 5. Jalankan (port publik 80)
+echo APP_PORT=80 > .env
+sudo docker compose up -d --build
+sudo docker compose ps
+```
+
+### Hasil pengujian deployment
+
+| No | Pengujian | Hasil |
+|----|-----------|-------|
+| 1 | SSH ke VM | Berhasil masuk ke host `jinggaameliaputri` sebagai `jingga` |
+| 2 | Build dan start di VM | Image dibangun di VM; dimsum-db, dimsum-app, dimsum-web `healthy` |
+| 3 | Akses lewat IP publik `http://70.153.139.134` | Dashboard tampil (0 pesanan, 4 menu) |
+| 4 | Buat pesanan lewat IP publik | "Pelanggan Uji Azure": Mentai 2 + Udang 1 = Rp58.000, tersimpan |
+| 5 | Cek MySQL di VM | Pesanan #1 ada di tabel `orders`; stok Mentai 40→38, Udang 40→39 |
+| 6 | Network dan volume di VM | `dimsum_frontend`, `dimsum_backend`, volume `dimsum_mysql_data` |
+| 7 | Persistensi di VM | `docker compose down` (container dan network terhapus, volume tetap), lalu `docker compose up -d`: pesanan #1 masih ada di MySQL dan di halaman `/pesanan` |
+
+### Kendala dan solusi
+
+1. **Port 80 di VM sudah dipakai container project lama (`parkirek-app`).** DimsumOrder awalnya dijalankan di port 8081 untuk pengujian internal. Atas persetujuan, container `parkirek-app` dan `parkirek-db` dihentikan dengan `docker stop` (tidak dihapus, dapat dijalankan lagi dengan `docker start`), lalu DimsumOrder dipindah ke port 80. Karena port 80 sudah diizinkan di NSG, aturan Azure tidak perlu diubah.
+2. **Docker sudah terpasang** dari paket Ubuntu (`docker.io` 29.1.3, compose plugin 2.40.3), sehingga tidak perlu instalasi ulang.

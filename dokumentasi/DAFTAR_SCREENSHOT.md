@@ -41,8 +41,16 @@ Status: **Ada** = file sudah tersedia, **Belum** = belum diambil, **Manual** = d
 | 34 | 06-pengujian-docker/08-docker-volume.png | Named volume dimsum_mysql_data | Ada |
 | 35 | 06-pengujian-docker/09-pengujian-restart-container-app.png | Restart container app, data tetap ada | Ada |
 | 36 | 06-pengujian-docker/10-pengujian-persistensi-recreate.png | `down` + `up -d` tanpa hapus volume, data tetap ada | Ada |
-| 37 | 07-azure/ | Azure VM running (Azure Portal) | Manual (belum) |
-| 38 | 07-azure/ | Koneksi SSH | Belum |
-| 39 | 07-azure/ | Instalasi Docker di VM | Belum |
-| 40 | 08-pengujian-deployment/ | Deployment aplikasi di Azure | Belum |
-| 41 | 08-pengujian-deployment/ | Aplikasi dibuka melalui IP publik | Manual (belum) |
+| 37 | 07-azure/01-azure-vm-running.png | Azure Portal, halaman Overview VM status Running | Manual (belum) |
+| 38 | 07-azure/02-azure-portal-koneksi-ssh.png | Azure Portal halaman Connect: IP publik, port 22 accessible (email & ID subscription dipotong) | Ada |
+| 39 | 07-azure/03-koneksi-ssh.png | SSH dari laptop ke VM | Ada |
+| 40 | 07-azure/04-docker-di-vm.png | Versi Docker dan Compose di VM, service aktif | Ada |
+| 41 | 08-pengujian-deployment/01-source-code-di-vm.png | Source code hasil clone GitHub dan file env (izin 600) | Ada |
+| 42 | 08-pengujian-deployment/02-docker-compose-up-di-vm.png | `docker compose up -d` di VM, semua healthy | Ada |
+| 43 | 08-pengujian-deployment/03-aplikasi-via-ip-publik-dashboard.png | Dashboard dibuka lewat http://70.153.139.134 | Ada |
+| 44 | 08-pengujian-deployment/04-form-pemesanan-via-ip-publik.png | Form pemesanan lewat IP publik (total Rp58.000) | Ada |
+| 45 | 08-pengujian-deployment/05-pesanan-tersimpan-via-ip-publik.png | Pesanan berhasil disimpan lewat IP publik | Ada |
+| 46 | 08-pengujian-deployment/06-container-network-volume-di-vm.png | Container, network, volume di VM (web di port 80) | Ada |
+| 47 | 08-pengujian-deployment/07-data-tersimpan-di-mysql-vm.png | Data pesanan dan stok di MySQL VM | Ada |
+| 48 | 08-pengujian-deployment/08-persistensi-vm-1-compose-down.png | `docker compose down`, volume tetap ada | Ada |
+| 49 | 08-pengujian-deployment/09-persistensi-vm-2-compose-up-data-tetap-ada.png | `docker compose up -d`, data pesanan masih ada | Ada |
