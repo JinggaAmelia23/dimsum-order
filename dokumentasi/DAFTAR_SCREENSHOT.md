@@ -41,7 +41,7 @@ Status: **Ada** = file sudah tersedia, **Belum** = belum diambil, **Manual** = d
 | 34 | 06-pengujian-docker/08-docker-volume.png | Named volume dimsum_mysql_data | Ada |
 | 35 | 06-pengujian-docker/09-pengujian-restart-container-app.png | Restart container app, data tetap ada | Ada |
 | 36 | 06-pengujian-docker/10-pengujian-persistensi-recreate.png | `down` + `up -d` tanpa hapus volume, data tetap ada | Ada |
-| 37 | 07-azure/01-azure-vm-running.png | Azure Portal, halaman Overview VM status Running | Manual (belum) |
+| 37 | 07-azure/01-azure-vm-running.png | Azure Portal, halaman Overview VM status Running | Ada (diambil Jingga dari Edge; URL, email, dan Subscription ID disensor) |
 | 38 | 07-azure/02-azure-portal-koneksi-ssh.png | Azure Portal halaman Connect: IP publik, port 22 accessible (email & ID subscription dipotong) | Ada |
 | 39 | 07-azure/03-koneksi-ssh.png | SSH dari laptop ke VM | Ada |
 | 40 | 07-azure/04-docker-di-vm.png | Versi Docker dan Compose di VM, service aktif | Ada |
