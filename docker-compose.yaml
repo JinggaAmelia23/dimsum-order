@@ -1,0 +1,72 @@
+# =============================================================
+# DimsumOrder - Docker Compose
+#   web (Nginx)  ->  app (Laravel PHP-FPM)  ->  db (MySQL 8.4)
+# =============================================================
+name: dimsum-order
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: dimsum-db
+    restart: unless-stopped
+    env_file:
+      - docker/env/db.env          # MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD
+    volumes:
+      - dimsum_mysql_data:/var/lib/mysql
+    networks:
+      - dimsum_backend
+    healthcheck:
+      # sukses jika MySQL bisa diajak login dengan user aplikasi
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dimsum-order-app:1.0
+    container_name: dimsum-app
+    restart: unless-stopped
+    env_file:
+      - docker/env/app.env         # APP_KEY, DB_DATABASE, DB_USERNAME, DB_PASSWORD, dll.
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db                  # nama service database, bukan localhost
+      DB_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dimsum_frontend
+      - dimsum_backend
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    image: dimsum-order-web:1.0
+    container_name: dimsum-web
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8081}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - dimsum_frontend
+
+networks:
+  dimsum_frontend:
+    name: dimsum_frontend
+    driver: bridge
+  dimsum_backend:
+    name: dimsum_backend
+    driver: bridge
+    internal: true                 # database tidak punya akses ke internet/luar
+
+volumes:
+  dimsum_mysql_data:
+    name: dimsum_mysql_data
